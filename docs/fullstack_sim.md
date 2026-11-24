@@ -56,6 +56,8 @@ taskset, and thread limits. It went away only when that job was paused.
 1. Mapping with `imu_topic: ""`. The installed `target/slam-ros/release/slam_node` (built 2026-11-16 04:39) predates the
    source fix "Mapping mode: before 2026-11-16 the samples went to the localizer only" (`slam_node.rs:806`). With an IMU
    topic set, the mapper never started, and `/slam/write_map` answered `no map yet`. It also writes no `.pbstream`.
+   Way out without touching racestack: build slam_node from racestack's current source into a folder of your own and use it
+   for mapping and race (section "Your own slam_node build" below).
 2. Map clean-up: 255 on the free component holding the map origin, 0 elsewhere, small holes (< 1 m²) filled. The raw
    SLAM ring touches unknown cells, so it is not a closed free region. The planner refuses the raw map, and also refuses
    the component before the holes are filled ("Problem not solvable").
@@ -77,3 +79,15 @@ same runs to RTF 0.988-1.000. Use it for stack runs when the machine is shared. 
 (`ros/src/lib.rs`: "use_sim_time is set but not supported; using system time"), so `--time sim` is not a way out.
 `SIM_CPUS`/`STACK_CPUS` pinning to the two CCDs made it worse (mapping RTF 0.69).
 
+## Your own slam_node build (2026-11-24, slam-build)
+
+```bash
+RACESTACK=<racestack checkout> scripts/fullstack/build_slam_node.sh <build_dir>     # racestack's ros/slam_install.sh, checkout read-only
+SLAM_BUILD=<build_dir> MAP_IMU=1 TRACK=hall_asym_v1 MAP=hall_asym_slam SENSORS=scan,imu racing-sim stack all <out>
+```
+
+`build_slam_node.sh` mounts the racestack checkout read-only, copies its cargo cache once, and writes the binary and an ament prefix
+into `<build_dir>` (with `build_info.txt`: racestack and lidar2d-slam commits, sha256). `SLAM_BUILD` puts that prefix in front of
+racestack's `target/slam-ros/prefix` for every container of `run_fullstack.sh`, so mapping, the race launch file and slam_node all
+come from the same build. `MAP_IMU=1` keeps `/imu/data` in mapping (default still off, for the 2026-11-16 build). When mapping
+wrote a `.pbstream`, `racing-sim stack all` localizes on it; `LOCALIZE_ON=raw` keeps the raw-map behaviour.
