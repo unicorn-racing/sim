@@ -23,6 +23,7 @@ parser.add_argument("--out", required=True)
 parser.add_argument("--s", default="0", help="comma list of arc lengths on the centre line [m]")
 parser.add_argument("--size", default="1280x720")
 parser.add_argument("--chase", action="store_true")
+parser.add_argument("--duct-look", default="yellow", choices=["yellow", "grey"], help="duct colours (spawn.LOOKS)")
 parser.add_argument("--settle-steps", type=int, default=120)
 add_launcher_args(parser)
 args = parser.parse_args()
@@ -58,7 +59,7 @@ def main() -> None:
         floor = sim_utils.get_current_stage().GetPrimAtPath(HALL_PRIM + "/collision/floor_col")
         if floor.IsValid():
             floor.SetActive(False)
-        spawn_duct_track(lay)
+        spawn_duct_track(lay, look=args.duct_look)
         chase = None
         if args.chase:
             from pxr import UsdGeom
