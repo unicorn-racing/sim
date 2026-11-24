@@ -91,3 +91,19 @@ into `<build_dir>` (with `build_info.txt`: racestack and lidar2d-slam commits, s
 racestack's `target/slam-ros/prefix` for every container of `run_fullstack.sh`, so mapping, the race launch file and slam_node all
 come from the same build. `MAP_IMU=1` keeps `/imu/data` in mapping (default still off, for the 2026-11-16 build). When mapping
 wrote a `.pbstream`, `racing-sim stack all` localizes on it; `LOCALIZE_ON=raw` keeps the raw-map behaviour.
+
+Results (2026-11-24, `results/2026-11-24-asym-newslam/`, three races per arm at x 0.4, `SENSORS=scan,imu`, same afternoon, load 2-9):
+
+| arm | slam_node | mapping IMU | localizes on | contacts | relocalization searches / Ambiguous per run | SLAM RMSE [m] |
+|---|---|---|---|---|---|---|
+| asym B | 2026-11-16 | off | raw pgm | 0, 1, 1 | 37-44 / 23-27 | 0.19-0.26 |
+| asym C | 2026-11-24 | off | raw pgm | 4, 2, 1 | 61-70 / 44-54 | 0.25-0.41 |
+| asym D | 2026-11-24 | on (A's map) | raw pgm | 0, 0, 0 | 35-48 / 18-25 | 0.20-0.22 |
+| asym E | 2026-11-24 | off (C's map) | .pbstream | 0, 0, 0 | 0-2 / 0 | 0.17-0.18 |
+| asym A | 2026-11-24 | on | .pbstream | 0, 0, 0 | 1-3 / 0 | 0.17-0.19 |
+| oval | 2026-11-24 | on | .pbstream | 0, 0, 0 (6 laps each, 20.25-20.75 s) | 1 / 0 | 0.19-0.20 |
+
+Localizing on the mapping run's `.pbstream` is what removes the look-alike problem; the new build alone (C) and IMU mapping alone
+(D) do not. E and C share one map, so the effect does not come from the map. On the oval the earlier runs had 4-8 far
+look-alike candidates per run and 5/1/8 contacts. The RMSE maxima (0.85-0.92 m) are all in the first second, while the car
+stands and the localizer settles on the map origin.
