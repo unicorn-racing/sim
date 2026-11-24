@@ -33,6 +33,7 @@ parser.add_argument("--t0", type=float, required=True)
 parser.add_argument("--t1", type=float, required=True)
 parser.add_argument("--out", required=True)
 parser.add_argument("--track", default="hall_oval_v1")
+parser.add_argument("--duct-look", default="yellow", choices=["yellow", "grey"], help="duct colours (spawn.LOOKS)")
 parser.add_argument("--frame-every", type=int, default=5, help="render every N trace rows (0 = no camera)")
 parser.add_argument("--mid-every", type=int, default=2, help="Mid-360 every N trace rows (20 Hz trace -> 10 Hz)")
 parser.add_argument("--size", default="640x360")
@@ -87,7 +88,7 @@ def main() -> None:
         floor = stage.GetPrimAtPath(HALL_PRIM + "/collision/floor_col")
         if floor.IsValid():
             floor.SetActive(False)
-        duct_info = spawn_duct_track(lay)
+        duct_info = spawn_duct_track(lay, look=args.duct_look)
         cam = None
         vis_links = {}
         if args.frame_every > 0:
