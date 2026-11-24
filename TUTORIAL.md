@@ -275,12 +275,12 @@ docker/run.sh env CARGO_TARGET_DIR=/work/unicorn-rs/target/slam-ros bash ros/sla
 cd ~/racing_ws
 ```
 
-보여야 하는 것: get_repos가 `unicorn-rs: dd6b7fa`, `unicorn-racing-stack: 8ce1ea5`를 찍는다(`unicorn-racing-stack`은 조직 밖
+보여야 하는 것: get_repos가 `unicorn-rs: fc0db53`(태그 v0.1.0-beta), `unicorn-racing-stack: 8ce1ea5`를 찍는다(`unicorn-racing-stack`은 조직 밖
 저장소라 `--base`와 상관없이 GitHub에서 받는다). `ros/install.sh` 끝에 `installed 53 nodes into /work/unicorn-rs/ros/.install`,
 `slam_install.sh` 끝에 `installed into /work/unicorn-rs/target/slam-ros/prefix`.
 2026-11-24 시험(새 폴더, 32코어 장비에서 `-j 10`): 이미지 1.5분(`ros:jazzy-ros-base`는 이미 받아 둔 상태), `cargo build --release` 5.8분,
 `ros/install.sh` 1.5분, `slam_install.sh` 0.4분, 합쳐 약 9분. 빌드 폴더는 약 3.2 GB.
-`slam_install.sh` 줄은 racestack README에 없다(그 저장소의 `ros/slam_live.sh`가 하는 것과 같다). 지도 만들기와 레이스(2-4)에 필요하고,
+`slam_install.sh` 줄은 racestack README "빌드"의 마지막 줄과 같다. 지도 만들기와 레이스(2-4)에 필요하고,
 연결 확인(2-3)에는 필요 없다.
 
 ```bash

@@ -55,8 +55,6 @@
   됐고, 레이스는 25.3 s에 덕트에 닿아 멈춰 한 바퀴도 못 돌았다(SLAM 위치 RMSE 0.09 m). 이때 다른 Isaac + 스택 실행과 겹쳐 RTF 0.87이었다.
   연구실의 2026-11-16 빌드로도 두 번 중 한 번은 0바퀴였으므로(위의 대칭 타원 문제와 CPU 경합) 새 빌드 탓인지는 가리지 못했다.
   2-4의 "4랩 21.0~21.3 s"는 2026-11-16 빌드로 잰 것이다.
-- **slam_node 빌드는 racestack README에 없다.** 2-4에 필요한 `target/slam-ros/prefix`는 `ros/slam_install.sh`를
-  `CARGO_TARGET_DIR=/work/unicorn-rs/target/slam-ros`로 돌려 만든다(TUTORIAL 2-2의 마지막 빌드 줄; racestack의 `ros/slam_live.sh`와 같은 방법).
 
 ## 설치
 
