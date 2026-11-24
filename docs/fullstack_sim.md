@@ -66,3 +66,14 @@ taskset, and thread limits. It went away only when that job was paused.
 4. Speed: `speed_scaling.yaml` with one sector, scaling 0.4, `fix_sector_compounding: true`. Lap times of about 21 s
    (the planner's estimate is 8.75 s at x1.0) and v ≤ 2.8 m/s show that it took effect.
 5. The sim stops a moment after the stack. A contact in that gap (`d_race2` at 151.3 s, car coasting) is not a racing contact.
+
+## Asymmetric track and real time under CPU load (2026-11-24, asym-track)
+
+`TRACK=hall_asym_v1 MAP=hall_asym_slam racing-sim stack all <out>` runs the same pipeline on the asymmetric layout (results
+`2026-11-24-asym-track/`). With other jobs on the machine (load 6-10) the default
+sensors (`scan,mid360,imu`) ran at RTF 0.74-0.96. The sim needs about 0.94 s of wall time per simulated second even on an idle
+machine, and about 0.21 s of that is the Mid-360, which racestack does not subscribe to. `SENSORS=scan,imu` brought the
+same runs to RTF 0.988-1.000. Use it for stack runs when the machine is shared. racestack's nodes ignore `use_sim_time`
+(`ros/src/lib.rs`: "use_sim_time is set but not supported; using system time"), so `--time sim` is not a way out.
+`SIM_CPUS`/`STACK_CPUS` pinning to the two CCDs made it worse (mapping RTF 0.69).
+
