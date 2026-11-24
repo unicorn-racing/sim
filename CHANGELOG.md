@@ -1,5 +1,16 @@
 # 바뀐 것
 
+## 다음 버전 (작업 중, 2026-11-24 asym-track)
+
+- O3 타이어 옵션 `diff`의 기본값을 `slip`에서 `offset`으로 바꿨다(`unicorn_sim/sim/tire_forces.py`). `slip`은 도넛처럼 한 차축의
+  두 바퀴가 반대로 움직일 때 비율이 끝없이 커지는 버그였다(`docs/o3_slip.md` 1, 4절). `--o3 F`(이미 `diff=offset`)와
+  `tire_model` 없는 차는 비트까지 그대로다. 하니스(w2 + h1115): grip 위치 오차 0.166 → 0.161 m(1 s), slip 0.486 → 0.420 m.
+  slip 창의 방향·요레이트 오차는 커진다(바퀴마다 접촉 하중이 남아 있어서; 미끄럼은 F를 쓴다).
+- 덕트 색 옵션 `--duct-look grey`(`ros2_sim.py --track`과 함께): 홀의 실제 덕트처럼 회색 천과 어두운 테. 기본은 그대로 노랑
+  (`unicorn_sim/worlds/duct/spawn.py`의 `LOOKS`).
+- 비대칭 덕트 트랙 `hall_asym_v1`(`unicorn_sim/worlds/duct/layouts/`)과 그것을 만든 도구 `scripts/duct/make_poly_layout.py`
+  (모서리마다 반지름이 다른 다각형, 꺾임, 변마다 다른 차선 폭).
+
 ## 0.1.1-beta (2026-11-24)
 
 - 연구실 공용 바탕 저장소에 기대지 않는다. 그 저장소에서 쓰던 것을 이 저장소로 옮겼다: 차 설정 `unicorn_sim/vehicles/UNICORN_5.py`,
