@@ -5,6 +5,10 @@
 - slam_node를 racestack의 지금 소스로 우리 폴더에 빌드하는 `scripts/fullstack/build_slam_node.sh`(racestack 사본은 읽기만 한다)와,
   그 빌드를 쓰는 `SLAM_BUILD`, 매핑에서 IMU를 켜는 `MAP_IMU=1`(`run_fullstack.sh`). `racing-sim stack all`은 매핑이 `.pbstream`을
   썼으면 그것으로 위치를 추정한다(`LOCALIZE_ON=raw`면 전처럼 날 지도). 넣지 않으면 전과 같다(`docs/fullstack_sim.md`).
+- `scripts/fullstack/render_still.py --chase`가 빈 그림을 내던 것을 고쳤다. 원인은 둘이다. 추적 카메라를 `sim.reset()` 뒤에 맨
+  replicator render product로 만들었고, 관절 차는 RTX 카메라에 보이지 않는다. 이제 `replay_viz.py`와 같은 방법을 새 모듈
+  `scripts/fullstack/chase_cam.py`로 함께 쓴다(reset 전에 만든 Isaac Lab Camera와, 물리 없는 차 사본). `render_still`에서는 사본을
+  추적 프레임에만 보이게 해 앞 카메라 그림이 그대로다(픽셀 차이 평균 0.5~1.2, RTX 잡음). `replay_viz.py`의 출력은 비트까지 그대로다.
 - O3 타이어 옵션 `diff`의 기본값을 `slip`에서 `offset`으로 바꿨다(`unicorn_sim/sim/tire_forces.py`). `slip`은 도넛처럼 한 차축의
   두 바퀴가 반대로 움직일 때 비율이 끝없이 커지는 버그였다(`docs/o3_slip.md` 1, 4절). `--o3 F`(이미 `diff=offset`)와
   `tire_model` 없는 차는 비트까지 그대로다. 하니스(w2 + h1115): grip 위치 오차 0.166 → 0.161 m(1 s), slip 0.486 → 0.420 m.
