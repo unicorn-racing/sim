@@ -58,7 +58,7 @@ grep "\[ros2_sim\] ready" "$OUT/sim.log" || { echo "[run] simulator did not beco
 # 2. the stack in its container
 docker run --rm --name "$NAME" --init --network host --ipc host --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp -e ROS_DOMAIN_ID="$DOMAIN" -e ROS_LOG_DIR=/tmp/roslog \
-  -v "$RACESTACK:/work/unicorn-rs" -v "$(dirname "$STACK"):/work/unicorn-racing-stack:ro" -v "$OUT:/out" -w /work/unicorn-rs ${DOCKER_ARGS:-} unicorn-rust:jazzy bash -c '
+  -v "$RACESTACK:/work/unicorn-rs" -v "$(dirname "$STACK"):/work/unicorn-racing-stack:ro" -v "$OUT:/out" -w /work/unicorn-rs ${DOCKER_ARGS:-} "${STACK_IMAGE:-unicorn-rust:jazzy}" bash -c '
     source /opt/ros/jazzy/setup.bash; source ros/.msgs/install/setup.bash
     export AMENT_PREFIX_PATH=/work/unicorn-rs/ros/.install:$AMENT_PREFIX_PATH
     if [ "'"${SLAM:-0}"'" = 1 ]; then

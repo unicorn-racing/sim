@@ -67,12 +67,13 @@ sim/
 └── config/stack/              # 스택에 넘기는 차의 제어기·상태 기계 값
 ```
 
-필요한 다른 저장소: `sim-assets`(차·센서 USD, Mid-360 스캔 패턴, 홀 트윈; 릴리스 묶음으로 받음). 스택은 [racestack](https://github.com/unicorn-racing/racestack#readme)(선택; 받기와 빌드는 그 README).
+필요한 다른 저장소: `sim-assets`(차·센서 USD, Mid-360 스캔 패턴, 홀 트윈; 릴리스 묶음으로 받음). 스택은 [racestack](https://github.com/unicorn-racing/racestack#readme)(선택; `docs/repos-stack.yaml`이 `unicorn-rs/`와 옆의 `unicorn-racing-stack/`으로 받는다. 빌드는 TUTORIAL 2-2).
 
 ## 환경 변수
 
 | 변수 | 뜻 | 기본 |
 |---|---|---|
 | `RACING_SIM_ASSETS` | 에셋 폴더 | `~/.config/racing-sim/config.yaml`의 `assets:`, 없으면 `~/.local/share/racing-sim/assets` |
-| `RACESTACK` | 빌드된 racestack 폴더 (`racing-sim stack`) | config의 `racestack:` |
+| `RACESTACK` | 빌드된 racestack 폴더 `unicorn-rs` (옆에 `unicorn-racing-stack`; `racing-sim stack`, TUTORIAL 2-2). realpath로 푼다 | config의 `racestack:`, 없으면 sim 옆의 `unicorn-rs` |
+| `STACK_IMAGE` | 스택의 Docker 이미지 | config의 `stack_image:`, 없으면 `unicorn-rust:jazzy` |
 | `RACING_SIM_ENV` | `install.sh`가 만드는 conda 환경 이름 | `racing-sim` |

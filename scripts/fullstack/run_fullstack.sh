@@ -14,7 +14,9 @@
 #   SIM_CPUS   taskset CPU list for the simulator          STACK_CPUS  docker --cpuset-cpus for the stack containers
 #   SLAM_MAP   race: slam_node's map inside the container (default the overlay's .pbstream)
 #   SIM_ARGS / LAUNCH_ARGS / SLAM_ARGS  extra arguments     PY  python of the Isaac env (default: active env)
-#   RACESTACK   built racestack (unicorn-rs) checkout (or racestack: in ~/.config/racing-sim/config.yaml); image unicorn-rust:jazzy
+#   RACESTACK   built racestack checkout, a real folder named unicorn-rs with a real ../unicorn-racing-stack next to it
+#               (or racestack: in ~/.config/racing-sim/config.yaml, else ../unicorn-rs next to this sim checkout)
+#   STACK_IMAGE the stack's Docker image (default unicorn-rust:jazzy, as racestack's README builds it)
 # Sim outputs: trace.csv (20 Hz, truth in F), sim_summary.json, sim.log. Stack outputs per phase (see below).
 set -euo pipefail
 PHASE=${1:?phase: check|map|race}
@@ -23,7 +25,9 @@ ARG3=${3:-}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 RACESTACK=${RACESTACK:-${UNICORN_RS:-$(python -c "from unicorn_sim import paths; print(paths.racestack())" 2>/dev/null || true)}}
 [ -n "$RACESTACK" ] && [ -d "$RACESTACK/ros" ] || { echo "RACESTACK must point at a built racestack (unicorn-rs) checkout (got '$RACESTACK')"; exit 2; }
-RACESTACK=$(realpath "$RACESTACK")
+RACESTACK=$(realpath "$RACESTACK")    # a real path: racestack's docker/run.sh mounts the parent folder
+[ -d "$(dirname "$RACESTACK")/unicorn-racing-stack" ] || echo "[run] WARN: no real unicorn-racing-stack/ next to $RACESTACK (racestack's build needs it; docs/repos-stack.yaml)"
+STACK_IMAGE=${STACK_IMAGE:-unicorn-rust:jazzy}
 PY=${PY:-$(command -v python)}
 TOOLPY=${TOOLPY:-$PY}
 DOMAIN=${DOMAIN:-95}
@@ -83,9 +87,9 @@ case "$PHASE" in
 check)
   DUR=${ARG3:-20}
   start_sim "$((DUR + 15))" --no-map-publish
-  "${DOCK[@]}" --name "$TAG-snap" unicorn-rust:jazzy bash -c "$ENVSH; python3 /hm/scripts/fullstack/scan_snapshot.py \
+  "${DOCK[@]}" --name "$TAG-snap" "$STACK_IMAGE" bash -c "$ENVSH; python3 /hm/scripts/fullstack/scan_snapshot.py \
       --out /out/snapshot_start.json" > "$OUT/snapshot.log" 2>&1 || true
-  "${DOCK[@]}" --name "$TAG-drive" unicorn-rust:jazzy bash -c "$ENVSH; python3 /hm/scripts/fullstack/map_drive.py \
+  "${DOCK[@]}" --name "$TAG-drive" "$STACK_IMAGE" bash -c "$ENVSH; python3 /hm/scripts/fullstack/map_drive.py \
       --layout /hm/unicorn_sim/worlds/duct/layouts/$TRACK.yaml --speed $SPEED --laps 100 --settle 2 & P=\$!; sleep $DUR; kill \$P; wait \$P" \
       > "$OUT/drive.log" 2>&1 || true
   stop_sim
@@ -103,10 +107,10 @@ p.update(mode="mapping", map_output=sys.argv[3], scan_topic="/scan", floor_mask=
 yaml.safe_dump(y, open(sys.argv[2], "w"), sort_keys=False)
 EOF
   start_sim 3000 --no-map-publish --scan-topic /scan
-  "${DOCK[@]}" -d --name "$TAG-slam" unicorn-rust:jazzy bash -c "$ENVSH; exec ros2 run unicorn_slam_nodes slam_node \
+  "${DOCK[@]}" -d --name "$TAG-slam" "$STACK_IMAGE" bash -c "$ENVSH; exec ros2 run unicorn_slam_nodes slam_node \
       --ros-args --params-file /out/slam_mapping.yaml ${SLAM_ARGS:-} > /out/slam.log 2>&1" >/dev/null
   sleep 3
-  "${DOCK[@]}" --name "$TAG-drive" unicorn-rust:jazzy bash -c "$ENVSH; python3 /hm/scripts/fullstack/map_drive.py \
+  "${DOCK[@]}" --name "$TAG-drive" "$STACK_IMAGE" bash -c "$ENVSH; python3 /hm/scripts/fullstack/map_drive.py \
       --layout /hm/unicorn_sim/worlds/duct/layouts/$TRACK.yaml --speed $SPEED --laps $LAPS --settle 3 --write-map \
       --log /out/map_drive.json" > "$OUT/drive.log" 2>&1 || true
   docker logs "$TAG-slam" > "$OUT/slam_container.log" 2>&1 || true
@@ -124,7 +128,7 @@ race)
   # racestack' ros/run_scenario.py reads /work/unicorn-racing-stack/stack_master/maps/f/global_waypoints.json (fixed path, used
   # only for an opponent car): give it this map's raceline so the racestack checkout alone is enough
   WPMOUNT=(-v "$OVERLAY/share/stack_master/maps/$MAP/global_waypoints.json:/work/unicorn-racing-stack/stack_master/maps/f/global_waypoints.json:ro")
-  "${DOCK[@]}" --name "$TAG-stack" -v "$OVERLAY:/overlay:ro" "${WPMOUNT[@]}" -e OVL=/overlay unicorn-rust:jazzy bash -c "$ENVSH;
+  "${DOCK[@]}" --name "$TAG-stack" -v "$OVERLAY:/overlay:ro" "${WPMOUNT[@]}" -e OVL=/overlay "$STACK_IMAGE" bash -c "$ENVSH;
       python3 /hm/scripts/fullstack/record_odom.py --out /out/odom_est_truth.csv --seconds $((DUR + STARTUP + 5)) &
       python3 /hm/scripts/fullstack/init_pose.py --pose 0,0,0 --check-topic /car_state/odom --tol ${INIT_TOL:-1.0} --timeout $((STARTUP + 40)) \
           --log /out/init_pose.json > /out/init_pose.log 2>&1 &

@@ -249,14 +249,50 @@ Ctrl-C로 멈춘다. `mybag/`에 mcap이 남는다.
 
 ### 2-2. racestack 준비
 
-racestack을 받고 빌드하는 법은 [racestack의 README](https://github.com/unicorn-racing/racestack#readme)를 따른다(여기서 되풀이하지 않는다).
-받기만: `python3 docs/tools/get_repos.py docs/repos-stack.yaml --base $UR` (racestack `v0.1.0-beta`, submodule `lidar2d-slam`·`pitwall` 포함). 필요한 것: Docker(sudo 없이 `docker ps`), 스택 이미지
-`unicorn-rust:jazzy`, 빌드된 racestack 폴더(`target/`, `ros/.install`).
+racestack은 자기 README대로 받고 빌드한다. 지켜야 할 폴더 배치가 하나 있다: **racestack은 `unicorn-rs`라는 폴더에 두고, 연구실의
+원래 스택 [`HMCL-UNIST/unicorn-racing-stack`](https://github.com/HMCL-UNIST/unicorn-racing-stack)(공개; 지도, `stack_master` 설정,
+메시지 패키지)을 바로 옆 폴더 `unicorn-racing-stack`에 둔다.** racestack의 `docker/run.sh`가 두 폴더의 부모 폴더를 컨테이너의
+`/work`에 붙이고 `/work/unicorn-rs`, `/work/unicorn-racing-stack`을 쓰기 때문이다. 둘 다 **진짜 폴더**여야 한다(심볼릭 링크로
+이름만 맞추면 부모 폴더가 달라져 빌드가 실패한다). `docs/repos-stack.yaml`이 이 배치로 받는다.
+
+```
+~/racing_ws/
+├── docs/  sim/                ← QUICKSTART
+├── unicorn-rs/                ← racestack v0.1.0-beta (submodule crates/unicorn-slam = lidar2d-slam, pitwall)
+└── unicorn-racing-stack/      ← HMCL-UNIST/unicorn-racing-stack (jazzy, repos-stack.yaml에 고정한 커밋)
+```
+
+필요한 것: Docker(sudo 없이 `docker ps`), 호스트의 Rust stable(`cargo`; racestack README의 "빌드"), 디스크 약 7 GB(이미지 3 GB, 빌드한 두 폴더 3.2 GB).
 
 ```bash
-export RACESTACK=~/racing_ws/racestack       # 또는 ~/.config/racing-sim/config.yaml에 "racestack: <경로>"
+cd ~/racing_ws
+python3 docs/tools/get_repos.py docs/repos-stack.yaml --base $UR     # unicorn-rs/ + unicorn-racing-stack/
+cd unicorn-rs
+docker build -t unicorn-rust:jazzy docker/                           # 스택 이미지 (racestack README)
+cargo build --release                                                # 알고리즘 크레이트, 레이스라인 플래너 target/release/unicorn-globalplan
+docker/run.sh ros/install.sh                                         # 메시지 패키지 + ROS 2 노드 -> ros/.install
+docker/run.sh env CARGO_TARGET_DIR=/work/unicorn-rs/target/slam-ros bash ros/slam_install.sh   # slam_node -> target/slam-ros/prefix
+cd ~/racing_ws
+```
+
+보여야 하는 것: get_repos가 `unicorn-rs: dd6b7fa`, `unicorn-racing-stack: 8ce1ea5`를 찍는다(`unicorn-racing-stack`은 조직 밖
+저장소라 `--base`와 상관없이 GitHub에서 받는다). `ros/install.sh` 끝에 `installed 53 nodes into /work/unicorn-rs/ros/.install`,
+`slam_install.sh` 끝에 `installed into /work/unicorn-rs/target/slam-ros/prefix`.
+2026-11-24 시험(새 폴더, 32코어 장비에서 `-j 10`): 이미지 1.5분(`ros:jazzy-ros-base`는 이미 받아 둔 상태), `cargo build --release` 5.8분,
+`ros/install.sh` 1.5분, `slam_install.sh` 0.4분, 합쳐 약 9분. 빌드 폴더는 약 3.2 GB.
+`slam_install.sh` 줄은 racestack README에 없다(그 저장소의 `ros/slam_live.sh`가 하는 것과 같다). 지도 만들기와 레이스(2-4)에 필요하고,
+연결 확인(2-3)에는 필요 없다.
+
+```bash
+export RACESTACK=~/racing_ws/unicorn-rs      # 안 주면 sim 옆의 unicorn-rs를 쓴다; ~/.config/racing-sim/config.yaml의 "racestack: <경로>"도 된다
 racing-sim check                            # [OK] Docker, [OK] stack image, [OK] RACESTACK
 ```
+
+`racing-sim stack`은 `RACESTACK`을 realpath로 풀어 쓰고, 폴더 이름이 `unicorn-rs`가 아니거나 옆에 `unicorn-racing-stack`이 없거나
+빌드 결과(`ros/.install`, `ros/.msgs/install`, `target/slam-ros/prefix`, `target/release/unicorn-globalplan`)가 없으면 알려 준다.
+스택 이미지 이름을 바꿨으면 `STACK_IMAGE=<이미지>`(또는 config의 `stack_image:`).
+옛 배치(`~/racing_ws/racestack`, 0.1.1-beta 이전 문서)로 받았으면 `mv ~/racing_ws/racestack ~/racing_ws/unicorn-rs` 하고
+get_repos를 다시 돌려 `unicorn-racing-stack`을 받은 뒤 위 빌드를 다시 한다(옛 이름에서는 `docker/run.sh`가 처음부터 실패한다).
 
 `racing-sim stack`이 계약을 어떻게 맞추는지: 시뮬레이터에 `--scan-topic /scan_raw --initialpose-topic /sim/initialpose`
 (racestack의 `scan_overlay`가 `/scan`을 냄), 레이스 때는 `--no-map-tf --odom-topic /sim/truth/odom --map <SLAM 지도>`(스택의 SLAM이

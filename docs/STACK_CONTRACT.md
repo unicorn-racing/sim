@@ -2,7 +2,7 @@
 
 시뮬레이터(`scripts/ros2_sim.py`, `racing-sim demo`)는 실차의 드라이버(Hokuyo, Livox, IMU, VESC)와 스택에 딸린 2D 시뮬레이터
 (`gym_bridge`)가 내던 토픽을 같은 이름·형식으로 낸다. 어떤 ROS 2 스택이든 아래를 맞추면 붙는다. 값은 코드
-(`scripts/ros2_sim.py`, `unicorn_sim/ros2.py`)와 2026-11-24 실행에서 확인한 것이다. 자세한 근거는 `docs/ros2_bridge.md`. 예로 붙인 스택은 racestack `v0.1.0-beta`(`docs/repos-stack.yaml`; 2026-11-16 빌드로 확인, KNOWN_ISSUES).
+(`scripts/ros2_sim.py`, `unicorn_sim/ros2.py`)와 2026-11-24 실행에서 확인한 것이다. 자세한 근거는 `docs/ros2_bridge.md`. 예로 붙인 스택은 racestack `v0.1.0-beta`(`docs/repos-stack.yaml`: 폴더 `unicorn-rs`, 옆에 진짜 폴더 `unicorn-racing-stack`; 받기와 빌드는 TUTORIAL 2-2, 확인한 것은 KNOWN_ISSUES).
 
 ## 1. 시뮬레이터가 내는 것
 

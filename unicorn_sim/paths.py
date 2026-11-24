@@ -6,8 +6,11 @@ Assets (the car and sensor USDs, the Mid-360 scan pattern, the hall twin USD, te
   2. else ``assets:`` in ``$XDG_CONFIG_HOME/racing-sim/config.yaml`` (``~/.config/racing-sim/config.yaml``;
      ``scripts/fetch_assets.sh`` writes it),
   3. else ``~/.local/share/racing-sim/assets``.
-The racing stack (a built checkout of ``unicorn-racing/racestack``): ``$RACESTACK`` (old name ``$UNICORN_RS`` also read) or
-``racestack:`` in the same config file.
+The racing stack (a built checkout of ``unicorn-racing/racestack``, folder named ``unicorn-rs`` with the lab's original
+stack ``unicorn-racing-stack`` as a real folder next to it, as docs/repos-stack.yaml clones them):
+  1. ``$RACESTACK`` (old name ``$UNICORN_RS`` also read), 2. else ``racestack:`` in the same config file,
+  3. else ``unicorn-rs`` next to this sim checkout (``~/racing_ws/unicorn-rs`` after QUICKSTART + TUTORIAL 2-2).
+The path is resolved with realpath (racestack's docker/run.sh mounts the parent of the real folder).
 """
 from __future__ import annotations
 
@@ -42,8 +45,58 @@ def assets_root() -> str:
     return os.environ.get("RACING_SIM_ASSETS") or _config().get("assets") or DEFAULT_ASSETS
 
 
+STACK_IMAGE_DEFAULT = "unicorn-rust:jazzy"
+RACESTACK_SIBLING = "unicorn-racing-stack"
+
+
 def racestack() -> str:
-    return os.environ.get("RACESTACK") or os.environ.get("UNICORN_RS") or _config().get("racestack") or ""
+    """Real path of the racestack checkout ("" if none is set and there is no ../unicorn-rs next to this sim checkout)."""
+    rs = os.environ.get("RACESTACK") or os.environ.get("UNICORN_RS") or _config().get("racestack") or ""
+    if not rs:
+        cand = os.path.join(os.path.dirname(PACKAGE_DIR), "..", "unicorn-rs")
+        rs = cand if os.path.isdir(cand) else ""
+    return os.path.realpath(os.path.expanduser(rs)) if rs else ""
+
+
+def stack_image() -> str:
+    return os.environ.get("STACK_IMAGE") or _config().get("stack_image") or STACK_IMAGE_DEFAULT
+
+
+def globalplan_bin(rs: str) -> str:
+    """The raceline planner: `cargo build --release` (racestack README) puts it in target/release; older lab builds used
+    target/unicorn-globalplan/release. "" if neither exists."""
+    for p in ("target/release/unicorn-globalplan", "target/unicorn-globalplan/release/unicorn-globalplan"):
+        if os.access(os.path.join(rs, p), os.X_OK):
+            return os.path.join(rs, p)
+    return ""
+
+
+def racestack_problems(rs: str) -> list:
+    """What `racing-sim stack` needs from the racestack checkout and does not find: list of (level, text), level WARN or FAIL."""
+    if not rs or not os.path.isdir(os.path.join(rs, "ros")):
+        return [("FAIL", f"not a racestack checkout: {rs!r} (docs/repos-stack.yaml; export RACESTACK=<work folder>/unicorn-rs)")]
+    out = []
+    if os.path.basename(rs) != "unicorn-rs":
+        out.append(("WARN", f"folder is named {os.path.basename(rs)!r}, racestack's scripts expect 'unicorn-rs' "
+                            "(docker/run.sh works in /work/unicorn-rs; rename the real folder, not a symlink)"))
+    sib = os.path.join(os.path.dirname(rs), RACESTACK_SIBLING)
+    if not os.path.isdir(sib):
+        out.append(("WARN", f"no {RACESTACK_SIBLING}/ next to it ({sib}): racestack's build and tests read it "
+                            "(docs/repos-stack.yaml clones it; it must be a real folder)"))
+    elif os.path.islink(sib):
+        out.append(("WARN", f"{sib} is a symlink: docker/run.sh mounts only the parent folder, so make it a real folder"))
+    for rel, what in (("ros/.install/lib/unicorn_nodes", "ROS nodes (docker/run.sh ros/install.sh)"),   # a folder of links
+                      ("ros/.msgs/install/setup.bash", "message packages (docker/run.sh ros/install.sh)")):
+        if not os.path.exists(os.path.join(rs, rel)):
+            out.append(("FAIL", f"{what} missing: {rel}"))
+    # the prefix holds symlinks to container paths (/work/unicorn-rs/...): check the link and the binary on the host
+    if not (os.path.lexists(os.path.join(rs, "target/slam-ros/prefix/lib/unicorn_slam_nodes/slam_node"))
+            and os.path.isfile(os.path.join(rs, "target/slam-ros/release/slam_node"))):
+        out.append(("WARN", "slam_node missing: target/slam-ros/prefix (`racing-sim stack map|race|all` need it; build: docker/run.sh "
+                            "env CARGO_TARGET_DIR=/work/unicorn-rs/target/slam-ros bash ros/slam_install.sh)"))
+    if not globalplan_bin(rs):
+        out.append(("WARN", "unicorn-globalplan missing (cargo build --release); only `racing-sim stack all` needs it"))
+    return out
 
 
 def hall_usd(name: str = "hall_v2") -> str:

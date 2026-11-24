@@ -22,7 +22,7 @@ The stack's files are never edited. Everything it needs differently comes from a
 All of the steps below in one command: `racing-sim stack all <out>` (`scripts/fullstack/run_stack_all.sh`).
 
 ```bash
-R=<out dir>; PYT=python; U=$RACESTACK        # RACESTACK = a built checkout of racestack (unicorn-rs)
+R=<out dir>; PYT=python; U=$RACESTACK        # RACESTACK = a built racestack checkout: real folder unicorn-rs, real ../unicorn-racing-stack (TUTORIAL 2-2)
 # 0. check: sim + scripted driving 25 s, one scan/Mid-360 snapshot (lidars see the ducts?)
 scripts/fullstack/run_fullstack.sh check $R/step1/check_rt 25
 # a+b. mapping: sim (--no-map-publish, /scan) + slam_node mode:=mapping (params = ros/config/slam_real_car_sim.yaml

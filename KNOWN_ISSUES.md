@@ -44,8 +44,19 @@
   출발점을 품은 빈 영역만 남기고 1 m²보다 작은 구멍을 메운다.
 - **속도.** 스택은 속도 × 0.4로 돈다(랩 20~21 s). 원래 속도에서는 확인하지 않았다.
 - **시뮬레이터가 스택보다 조금 늦게 멈춘다.** 그 사이에 난 접촉(차가 미끄러져 가는 중)은 레이스 접촉이 아니다.
-- **racestack의 버전.** `docs/repos-stack.yaml`은 racestack `v0.1.0-beta`(dd6b7fa)를 가리킨다. sim 0.1.1-beta는 그 태그의 체크아웃에 있는
-  2026-11-16 빌드(`target/slam-ros/release/slam_node` 등)로 확인했다. 그 태그를 새로 빌드한 것으로는 아직 돌려 보지 않았다.
+- **racestack의 폴더 배치.** racestack은 `unicorn-rs`라는 진짜 폴더에, 원래 스택 `unicorn-racing-stack`은 그 옆의 진짜 폴더에
+  둬야 빌드된다(`docker/run.sh`가 부모 폴더를 `/work`에 붙이고 `/work/unicorn-rs`, `/work/unicorn-racing-stack`을 쓴다; 심볼릭 링크로
+  이름만 맞추면 안 된다). 0.1.1-beta 처음 문서의 `repos-stack.yaml`은 `racestack/`으로 받고 옆 폴더를 받지 않아
+  `docker/run.sh ros/install.sh`가 `/work/unicorn-rs/ros/install.sh: No such file or directory`로 멈췄다. 지금 `repos-stack.yaml`은
+  두 폴더를 그 배치로 받는다(TUTORIAL 2-2). `racing-sim check`와 `racing-sim stack`이 배치를 확인한다.
+- **racestack의 버전.** `docs/repos-stack.yaml`은 racestack `v0.1.0-beta`(dd6b7fa)와 `unicorn-racing-stack` jazzy `8ce1ea5`를 가리킨다.
+  2026-11-24에 그 둘을 새 폴더에 받아 TUTORIAL 2-2대로 빌드하고 `racing-sim stack check`로 확인했다(`racing-sim check` 준비됨, `stack check` 25초 주행 명령 1338개 `fresh`, 접촉 0, rtf 0.97).
+  같은 새 빌드로 `stack all`도 한 번 돌렸다: 지도 만들기 2바퀴(접촉 0), 지도 정리, 레이스라인 플래너(`target/release/unicorn-globalplan`)는
+  됐고, 레이스는 25.3 s에 덕트에 닿아 멈춰 한 바퀴도 못 돌았다(SLAM 위치 RMSE 0.09 m). 이때 다른 Isaac + 스택 실행과 겹쳐 RTF 0.87이었다.
+  연구실의 2026-11-16 빌드로도 두 번 중 한 번은 0바퀴였으므로(위의 대칭 타원 문제와 CPU 경합) 새 빌드 탓인지는 가리지 못했다.
+  2-4의 "4랩 21.0~21.3 s"는 2026-11-16 빌드로 잰 것이다.
+- **slam_node 빌드는 racestack README에 없다.** 2-4에 필요한 `target/slam-ros/prefix`는 `ros/slam_install.sh`를
+  `CARGO_TARGET_DIR=/work/unicorn-rs/target/slam-ros`로 돌려 만든다(TUTORIAL 2-2의 마지막 빌드 줄; racestack의 `ros/slam_live.sh`와 같은 방법).
 
 ## 설치
 

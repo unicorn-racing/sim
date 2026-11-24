@@ -11,7 +11,7 @@
 `~/.config/racing-sim/config.yaml`에 `assets: <폴더>`. 체크섬이 안 맞으면 파일이 바뀐 것이니 다시 받는다.
 
 **Q. `[WARN] Docker`, `[WARN] RACESTACK`가 나온다.**
-스택을 붙일 때(`racing-sim stack`)만 필요하다. 데모와 내 노드 연결에는 상관없다. Docker가 sudo를 요구하면 관리자에게
+스택을 붙일 때(`racing-sim stack`)만 필요하다. 데모와 내 노드 연결에는 상관없다. `RACESTACK` 아래 줄에 `folder is named ...`, `no unicorn-racing-stack/ next to it`가 나오면 폴더 배치가 틀린 것이다(TUTORIAL 2-2: `unicorn-rs`와 옆의 `unicorn-racing-stack`, 둘 다 진짜 폴더). Docker가 sudo를 요구하면 관리자에게
 docker 그룹에 넣어 달라고 한다(이 저장소는 sudo를 쓰지 않는다).
 
 **Q. 데모가 `[ros2_sim] ready`까지 오래 걸린다.**

@@ -191,7 +191,11 @@ def main() -> None:
 
     a.gif_run = a.gif_run or a.runs[-1]
     t = traces[a.gif_run]
-    lp = [x for x in out["runs"][a.gif_run]["laps"] if x["lap"] == a.gif_lap][0]
+    lps = [x for x in out["runs"][a.gif_run]["laps"] if x["lap"] == a.gif_lap]
+    if not lps:                                   # no full lap (e.g. the car stopped against a duct): table and figure only
+        print(f"[analyze] {a.gif_run} has no full lap {a.gif_lap}: no GIF")
+        return
+    lp = lps[0]
     t0, t1 = lp["t_start"], lp["t_start"] + lp["time_s"]
     seg = t[(t.t >= t0) & (t.t <= t1)]
     fps = 10

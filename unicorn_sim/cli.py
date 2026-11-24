@@ -181,8 +181,15 @@ def main(argv=None) -> int:
         _need_repo()
         script = os.path.join(REPO, "scripts", "fullstack", "run_stack_all.sh" if a.phase == "all" else "run_fullstack.sh")
         env = dict(os.environ, PY=os.environ.get("PY", sys.executable))
-        if not env.get("RACESTACK") and paths.racestack():
-            env["RACESTACK"] = paths.racestack()
+        rs = paths.racestack()                       # realpath: docker/run.sh mounts the real parent folder
+        probs = paths.racestack_problems(rs)
+        for lv, text in probs:
+            print(f"[racing-sim] racestack {lv}: {text}", flush=True)
+        if any(lv == "FAIL" for lv, _ in probs):
+            print("[racing-sim] RACESTACK is not usable (TUTORIAL 2-2)")
+            return 2
+        env["RACESTACK"] = rs
+        env["STACK_IMAGE"] = paths.stack_image()
         cmd = ["bash", script] + ([] if a.phase == "all" else [a.phase]) + [a.out] + ([a.arg] if a.arg else [])
         return subprocess.call(cmd, env=env)
     return 2

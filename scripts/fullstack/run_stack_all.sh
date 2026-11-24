@@ -4,7 +4,8 @@
 #
 #   RACESTACK=<built racestack checkout> scripts/fullstack/run_stack_all.sh <out_dir> [race seconds]    (= racing-sim stack all)
 #
-# Needs: Docker image unicorn-rust:jazzy, a built racestack (target/, ros/.install), one free GPU slot. About 8 min.
+# Needs: Docker image $STACK_IMAGE (default unicorn-rust:jazzy), a built racestack (target/release/unicorn-globalplan, ros/.install,
+# target/slam-ros/prefix; TUTORIAL 2-2), one free GPU slot. About 8 min.
 # Environment: SPEED_SCALE (default 0.4), LAPS (mapping laps, default 2), TRACK (default hall_oval_v1), plus the
 # variables of run_fullstack.sh (DOMAIN, SEED, SIM_CPUS, STACK_CPUS, ...).
 set -euo pipefail
@@ -13,8 +14,13 @@ RACE_S=${2:-130}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 PY=${PY:-$(command -v python)}
 RACESTACK=${RACESTACK:-${UNICORN_RS:-$("$PY" -c "from unicorn_sim import paths; print(paths.racestack())" 2>/dev/null || true)}}
-[ -n "$RACESTACK" ] && [ -x "$RACESTACK/target/unicorn-globalplan/release/unicorn-globalplan" ] || {
-  echo "RACESTACK must point at a built racestack checkout with target/unicorn-globalplan/release/unicorn-globalplan (got '$RACESTACK')"; exit 2; }
+[ -n "$RACESTACK" ] && RACESTACK=$(realpath "$RACESTACK")
+GLOBALPLAN=""                 # racestack README `cargo build --release` -> target/release; older lab builds: target/unicorn-globalplan/release
+for g in target/release/unicorn-globalplan target/unicorn-globalplan/release/unicorn-globalplan; do
+  [ -n "$RACESTACK" ] && [ -x "$RACESTACK/$g" ] && { GLOBALPLAN=$RACESTACK/$g; break; }
+done
+[ -n "$GLOBALPLAN" ] || {
+  echo "RACESTACK must point at a built racestack checkout with target/release/unicorn-globalplan (cargo build --release; got '$RACESTACK')"; exit 2; }
 export RACESTACK PY
 MAP=${MAP:-hall_oval_slam}
 FS=$HERE/scripts/fullstack
@@ -24,7 +30,7 @@ echo "[stack] 1/5 mapping run (slam_node mapping + scripted driver, ${LAPS:-2} l
 [ -f "$OUT/a_map/slam/$MAP.pgm" ] || { echo "[stack] no map written (see $OUT/a_map/slam.log)"; exit 1; }
 echo "[stack] 2/5 map clean-up + raceline"
 "$PY" "$FS/make_stack_map.py" "$OUT/a_map/slam/$MAP" "$OUT/c_map/$MAP" --clean component
-"$RACESTACK/target/unicorn-globalplan/release/unicorn-globalplan" --stack-root "$RACESTACK/ros/.install/share" --map "$MAP" \
+"$GLOBALPLAN" --stack-root "$RACESTACK/ros/.install/share" --map "$MAP" \
     --map-dir "$OUT/c_map/$MAP" --output "$OUT/c_map/$MAP/global_waypoints.json" > "$OUT/globalplan.log" 2>&1 \
     || { echo "[stack] raceline planner failed (see $OUT/globalplan.log)"; exit 1; }
 echo "[stack] 3/5 overlay (speed x ${SPEED_SCALE:-0.4}, the car's controller and state machine values)"

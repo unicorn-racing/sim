@@ -9,6 +9,11 @@
   `mid360_pattern_csv`). `install.sh`는 Isaac Sim 6.2.0, Isaac Lab 3.0.0, 이 저장소만 설치한다. `racing-sim check`는 차 USD도 본다.
 - `scripts/ros2/send_initialpose.py`, `probe_bridge.py`가 없는 경로에서 ROS 2 모듈을 읽던 것을 고쳤다.
 - MIT 라이선스(`LICENSE`), 제3자 고지(`NOTICE.md`), 에셋 출처(`PROVENANCE.md`).
+- 스택 받기(TUTORIAL 2-2): `docs/repos-stack.yaml`이 racestack을 `unicorn-rs/`에, 원래 스택 `HMCL-UNIST/unicorn-racing-stack`을
+  그 옆 `unicorn-racing-stack/`에 받는다(racestack의 빌드가 그 배치를 가정한다; 전에는 `racestack/` 하나만 받아 빌드가 실패했다).
+  `racing-sim stack`과 `racing-sim check`는 `RACESTACK`을 realpath로 풀고 폴더 이름, 옆 폴더, 빌드 결과를 확인한다. `RACESTACK`이
+  없으면 sim 옆의 `unicorn-rs`를 쓴다. 레이스라인 플래너는 `target/release/unicorn-globalplan`(racestack README의 `cargo build
+  --release`)에서도 찾는다. 스택 이미지 이름은 `STACK_IMAGE`로 바꿀 수 있다(기본 `unicorn-rust:jazzy`).
 
 ## 0.1.0-beta (2026-11-24)
 

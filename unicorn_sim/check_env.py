@@ -170,16 +170,20 @@ def check_docker() -> None:
     if code != 0:
         report("WARN", "Docker", "not usable without sudo (" + out.splitlines()[-1][:120] + "). Only `racing-sim stack` needs it")
         return
-    code2, img = _run(["docker", "images", "-q", "unicorn-rust:jazzy"], 20)
+    image = paths.stack_image()
+    code2, img = _run(["docker", "images", "-q", image], 20)
     rs = paths.racestack()
     report("OK", "Docker", f"server {out}")
-    report("OK" if img else "WARN", "stack image", "unicorn-rust:jazzy found" if img else
-           "unicorn-rust:jazzy not found (only `racing-sim stack` needs it; build it from racestack, see its docker/)")
-    if rs and os.path.isdir(os.path.join(rs, "ros")):
-        built = os.path.isdir(os.path.join(rs, "ros", ".install")) and os.path.isdir(os.path.join(rs, "target"))
-        report("OK" if built else "WARN", "RACESTACK", rs + ("" if built else " (not built: ros/.install or target/ missing)"))
-    else:
-        report("WARN", "RACESTACK", "not set (only `racing-sim stack` needs it: export RACESTACK=<built racestack checkout>)")
+    report("OK" if img else "WARN", "stack image", f"{image} found" if img else
+           f"{image} not found (only `racing-sim stack` needs it; build it as racestack's README says: docker build -t {image} docker/)")
+    if not rs:
+        report("WARN", "RACESTACK", "not set and no unicorn-rs next to sim (only `racing-sim stack` needs it: TUTORIAL 2-2, "
+               "docs/repos-stack.yaml, export RACESTACK=<work folder>/unicorn-rs)")
+        return
+    probs = paths.racestack_problems(rs)
+    report("OK" if not probs else "WARN", "RACESTACK", rs + ("" if not probs else f" ({len(probs)} problem(s) below)"))
+    for lv, text in probs:                           # the stack is optional: WARN here, `racing-sim stack` stops on a FAIL
+        report("WARN", "  racestack", ("not usable: " if lv == "FAIL" else "") + text)
 
 
 def check_host() -> None:
