@@ -1,0 +1,28 @@
+# 바뀐 것
+
+## 0.1.1-beta (2026-11-24)
+
+- 연구실 공용 바탕 저장소에 기대지 않는다. 그 저장소에서 쓰던 것을 이 저장소로 옮겼다: 차 설정 `unicorn_sim/vehicles/UNICORN_5.py`,
+  `UNICORN_light.py`(치수, 구동기, 서스펜션, 센서 장착과 센서 만드는 함수), Mid-360 스캔 패턴 코드 `unicorn_sim/sensors/`,
+  지도 → 벽 메시 `unicorn_sim/worlds/map_track.py`, 애커만 바퀴 나누기 `unicorn_sim/wheel_control.py`. 값과 동작은 그대로다.
+- 차·센서 USD와 Mid-360 스캔 패턴은 에셋 묶음 `sim-assets-0.1.1-beta`의 `car/`로 옮겼다(`unicorn_sim/paths.py`의 `car_usd`,
+  `mid360_pattern_csv`). `install.sh`는 Isaac Sim 6.2.0, Isaac Lab 3.0.0, 이 저장소만 설치한다. `racing-sim check`는 차 USD도 본다.
+- `scripts/ros2/send_initialpose.py`, `probe_bridge.py`가 없는 경로에서 ROS 2 모듈을 읽던 것을 고쳤다.
+- MIT 라이선스(`LICENSE`), 제3자 고지(`NOTICE.md`), 에셋 출처(`PROVENANCE.md`).
+
+## 0.1.0-beta (2026-11-24)
+
+연구실 공유용 첫 베타. 연구실 저장소 `HMCLab_Isaac`의 `isaaclab3` 브랜치(커밋 `7be4fd5`)에서 레이싱 시뮬레이터 부분을
+떼어 냈다(새 이력; 옛 이력은 원래 저장소에 있다).
+
+- 들어간 것: RacingSim(PhysX 관절 차, 2D 라이다·Mid-360·IMU·카메라), O3 차 변형 F(`--o3 F`), 홀 트윈 v2(`--world hall_v2`,
+  커튼 닫힘), 정적 덕트 트랙과 배치 형식(`--track`, 타원 `hall_oval_v1`), `scripts/ros2_sim.py`(ROS 2 인터페이스),
+  스택 전체 연결 스크립트(`scripts/fullstack/`).
+- 새로 만든 것: `racing-sim` 명령(`check`, `demo`, `layout`, `stack`, `fetch-assets`), 내장 순수추종 운전과 녹화
+  (`--autodrive`, `--record-dir`; GIF, ROS 2 bag), 트랙 배치 검사와 그림(`unicorn_sim/preview.py`), `install.sh`,
+  에셋 위치를 환경 변수·설정 파일로 정하기(`unicorn_sim/paths.py`).
+- 옮기며 바꾼 것: 모듈 경로 `hmclab_isaac.envs.racing.sim` → `unicorn_sim.sim`, `hmclab_isaac.worlds.{hall,duct}` →
+  `unicorn_sim.worlds.{hall,duct}`, `hmclab_isaac.utils.{ros2,o3_presets}` → `unicorn_sim.{ros2,o3_presets}`.
+  차량 값 파일은 `sysid/out/` → `unicorn_sim/params/`. 연구실 장비의 경로는 모두 뺐다(홀 USD는 에셋 폴더에서,
+  스택은 `RACESTACK`에서 찾는다). 옵션의 기본값과 동작은 원래 코드와 같다.
+- 빠진 것: 홀 v1(`--world hall_v1_flat`은 에셋이 있을 때만), sysid·검증·실차 데이터 도구(비공개 저장소 `sim2real`).

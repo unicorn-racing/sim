@@ -1,0 +1,7 @@
+# duct track hall_oval_v1: 9.0 x 13.0 m rounded rectangle (centre line), lane 1.8 m, ducts D 0.4 m
+# made by scripts/duct/make_oval_layout.py --name hall_oval_v1 --check-fig oval.png
+name: hall_oval_v1
+hall: hall_v2
+track: hall_oval_v1.track.json
+transform: {x: 10.0971, y: 3.0494, yaw_deg: -14.6250}   # track frame -> hall floor frame F (room a, b = 9.0, 5.5)
+start: {s: 0.0, d: 0.0}   # on the centre line, heading along it (counter-clockwise)
