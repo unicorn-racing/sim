@@ -1,4 +1,53 @@
-# sim: UNICORN 레이싱카 Isaac 시뮬레이터 (0.1.1-beta)
+<!-- ur-header:start -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/unicorn-racing/.github/main/profile/assets/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/unicorn-racing/.github/main/profile/assets/logo-light.png" alt="UNICORN Racing" width="150">
+  </picture>
+</p>
+
+<h1 align="center">sim · racing-sim</h1>
+
+<p align="center"><b>The UNICORN race car in Isaac Sim: real sensors, a car fitted to real driving, the lab hall as a digital twin</b></p>
+
+<p align="center">
+  <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2ED47A?style=flat-square">
+  <img alt="Isaac Sim: 6.2" src="https://img.shields.io/badge/Isaac%20Sim-6.2-76B900?style=flat-square&logo=nvidia&logoColor=white">
+  <img alt="Isaac Lab: 3.0" src="https://img.shields.io/badge/Isaac%20Lab-3.0-76B900?style=flat-square&logo=nvidia&logoColor=white">
+  <img alt="ROS 2: Jazzy" src="https://img.shields.io/badge/ROS%202-Jazzy-22314E?style=flat-square&logo=ros&logoColor=white">
+  <img alt="version: 0.1.1-beta" src="https://img.shields.io/badge/version-0.1.1--beta-6E8BFF?style=flat-square">
+</p>
+
+<p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
+
+<p align="center">
+  <img src="docs/img/fullstack_side_by_side.gif" alt="Isaac RTX view and the lidar seen by the stack" width="100%">
+</p>
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**🏁 One command**<br>
+<code>racing-sim demo</code>: hall twin, duct track and the fitted car, driving in a minute after install.
+
+</td>
+<td width="33%" valign="top">
+
+**📡 Real sensors**<br>
+Hokuyo 2D lidar, Livox Mid-360 scan pattern, IMU and camera on ROS 2 topics, as on the car.
+
+</td>
+<td width="33%" valign="top">
+
+**🔌 Any stack**<br>
+Plug racestack (or your own) over ROS 2; the contract is in <code>docs/STACK_CONTRACT.md</code>.
+
+</td>
+</tr>
+</table>
+
+<!-- ur-header:end -->
 
 1:10 자율주행 레이싱카(UNICORN)를 Isaac Sim 6.2 + Isaac Lab 3.0 안에서 실차와 같은 센서(Hokuyo 2D 라이다,
 Livox Mid-360, IMU, 카메라)로 달리게 하는 시뮬레이터다. 실험 홀의 디지털 트윈(홀 v2) 안에 덕트로 트랙을 깔고, 실차
@@ -6,7 +55,6 @@ Livox Mid-360, IMU, 카메라)로 달리게 하는 시뮬레이터다. 실험 �
 실차에서 쓰는 레이싱 스택(`racestack`, Docker)을 고치지 않고 그대로 붙일 수 있다. 호스트에 ROS를 설치하지 않아도 된다
 (Isaac Sim에 들어 있는 ROS 2 Jazzy를 쓴다).
 
-![RTX 화면(왼쪽)과 스택이 본 라이다(오른쪽)](docs/img/fullstack_side_by_side.gif)
 
 *스택(racestack)이 자기 SLAM 지도와 위치 추정으로 덕트 타원을 도는 장면. 왼쪽은 Isaac RTX, 오른쪽은 2D 라이다(빨강)와
 Mid-360(색)을 SLAM 지도 위에 그린 것.*
