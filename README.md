@@ -49,79 +49,95 @@ Plug racestack (or your own) over ROS 2; the contract is in <code>docs/STACK_CON
 
 <!-- ur-header:end -->
 
-1:10 자율주행 레이싱카(UNICORN)를 Isaac Sim 6.2 + Isaac Lab 3.0 안에서 실차와 같은 센서(Hokuyo 2D 라이다,
-Livox Mid-360, IMU, 카메라)로 달리게 하는 시뮬레이터다. 실험 홀의 디지털 트윈(홀 v2) 안에 덕트로 트랙을 깔고, 실차
-주행 기록으로 맞춘 차(O3 변형 F: 타이어, 구동계, 조향 서보)를 올린다. 센서 데이터와 주행 명령은 ROS 2 토픽으로 오가므로,
-실차에서 쓰는 레이싱 스택(`racestack`, Docker)을 고치지 않고 그대로 붙일 수 있다. 호스트에 ROS를 설치하지 않아도 된다
-(Isaac Sim에 들어 있는 ROS 2 Jazzy를 쓴다).
+**English** · [한국어](README.ko.md)
+
+A simulator that drives the 1:10 autonomous race car (UNICORN) in Isaac Sim 6.2 + Isaac Lab 3.0 with the same sensors as
+the real car (Hokuyo 2D lidar, Livox Mid-360, IMU, camera). A track made of ducts is laid in a digital twin of the lab hall
+(hall v2), and the car fitted to real driving logs (O3 variant F: tires, drivetrain, steering servo) is placed on it. Sensor
+data and drive commands travel over ROS 2 topics, so the racing stack used on the real car (`racestack`, Docker) attaches
+as is, without changes. You do not need to install ROS on the host (the ROS 2 Jazzy bundled with Isaac Sim is used).
 
 
-*스택(racestack)이 자기 SLAM 지도와 위치 추정으로 덕트 타원을 도는 장면. 왼쪽은 Isaac RTX, 오른쪽은 2D 라이다(빨강)와
-Mid-360(색)을 SLAM 지도 위에 그린 것.*
+*The stack (racestack) driving the duct ellipse with its own SLAM map and localization. Left: Isaac RTX. Right: the 2D lidar
+(red) and Mid-360 (color) drawn over the SLAM map.*
 
-## 시작
+## Install and run
 
-설치와 첫 주행은 [unicorn-racing/docs의 QUICKSTART](https://github.com/unicorn-racing/docs/blob/main/QUICKSTART.md)를 따른다.
-이미 설치했다면:
+### With an agent
+
+Paste this into a coding agent (Claude Code, Codex, Gemini CLI, ...):
+
+```text
+Clone https://github.com/unicorn-racing/sim, read README.md, and set it up on this machine following "Install and run → By hand".
+Check it with `racing-sim check` and `racing-sim demo`. Ask before using sudo.
+```
+
+The agent clones the repository, installs by following the QUICKSTART linked under "By hand", and runs the two commands above.
+Afterwards, look at the output of `racing-sim check` and at the demo's result folder (`topview.gif`, `summary.json`) yourself.
+
+### By hand
+
+For installation and the first drive, follow [the QUICKSTART in unicorn-racing/docs](https://github.com/unicorn-racing/docs/blob/main/QUICKSTART.md).
+If it is already installed:
 
 ```bash
 conda activate racing-sim
-racing-sim check            # 환경 점검
-racing-sim demo             # 홀 + 덕트 타원 + O3 F 차, 내장 순수추종으로 60초 (스택 없이)
+racing-sim check            # check the environment
+racing-sim demo             # hall + duct ellipse + O3 F car, 60 s with the built-in pure pursuit (no stack)
 ```
 
-## 명령 `racing-sim`
+## Command `racing-sim`
 
-| 명령 | 하는 일 |
+| Command | What it does |
 |---|---|
-| `racing-sim check [--sim]` | GPU·드라이버, VRAM(12 GB 미만이면 경고), Isaac Sim/Lab 버전, Isaac 안의 ROS 2, 에셋 체크섬, Docker, 디스크, CPU 부하. `--sim`은 시뮬레이터를 3초 띄워 본다 |
-| `racing-sim demo [--seconds 60] [--speed 2.0] [--track <배치>] [--record gif,bag] [--camera]` | 내장 순수추종이 트랙 중심선을 따라 달린다. 결과 폴더에 `topview.gif`, `topview.png`, `trace.csv`, `summary.json`, `demo.npz`, (`bag`이면) ROS 2 bag |
-| `racing-sim layout <배치.yaml> [--no-demo]` | 트랙 배치를 검사(닫힌 덕트, 차선 폭, 출발점, 홀 벽·물체와의 거리)하고 위에서 본 그림을 그린 뒤 그 트랙으로 데모를 돌린다 |
-| `racing-sim stack <check\|map\|race\|all> <결과 폴더>` | 레이싱 스택(racestack, Docker)을 시뮬레이터에 붙인다. `all`은 지도 만들기 → 레이스라인 → 자기 위치 추정으로 레이스까지 (`docs/fullstack_sim.md`) |
-| `racing-sim fetch-assets <릴리스 폴더>` | 에셋 묶음(`sim-assets-0.1.1-beta.tar.zst`)을 복사, 체크섬 확인, 풀기 |
+| `racing-sim check [--sim]` | GPU and driver, VRAM (warns below 12 GB), Isaac Sim/Lab versions, ROS 2 inside Isaac, asset checksums, Docker, disk, CPU load. `--sim` starts the simulator for 3 seconds |
+| `racing-sim demo [--seconds 60] [--speed 2.0] [--track <layout>] [--record gif,bag] [--camera]` | The built-in pure pursuit follows the track center line. The result folder gets `topview.gif`, `topview.png`, `trace.csv`, `summary.json`, `demo.npz`, and (with `bag`) a ROS 2 bag |
+| `racing-sim layout <layout.yaml> [--no-demo]` | Checks a track layout (closed ducts, lane width, start point, distance to hall walls and objects), draws a top view, then runs the demo on that track |
+| `racing-sim stack <check\|map\|race\|all> <result folder>` | Attaches the racing stack (racestack, Docker) to the simulator. `all` goes from mapping → raceline → racing with its own localization (`docs/fullstack_sim.md`) |
+| `racing-sim fetch-assets <release folder>` | Copies the asset bundle (`sim-assets-0.1.1-beta.tar.zst`), verifies the checksum, and unpacks it |
 
-`--` 뒤에 쓴 인자는 시뮬레이터(`scripts/ros2_sim.py`)에 그대로 간다. 예: `racing-sim demo -- --viz kit`(창 띄우기).
+Arguments after `--` are passed unchanged to the simulator (`scripts/ros2_sim.py`). Example: `racing-sim demo -- --viz kit` (open a window).
 
-## 문서
+## Documentation
 
-- [TUTORIAL.md](TUTORIAL.md): 1부 시뮬레이터 세팅과 ROS 연동(토픽 확인, RViz, 트랙, 센서·차 설정, bag), 2부 스택 연결(racestack 예)
-- [docs/STACK_CONTRACT.md](docs/STACK_CONTRACT.md): 다른 스택을 붙일 때의 계약(토픽, 주기, frame, 명령 시한, 시각, 점검표)
-- RViz 설정: `config/rviz/racing_sim.rviz`
-- [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [FAQ.md](FAQ.md), [CHANGELOG.md](CHANGELOG.md), [NOTICE.md](NOTICE.md)(라이선스와 출처)
-- 깊은 내용(영어): `docs/ros2_bridge.md`(토픽, 센서 모델, 시각), `docs/fullstack_sim.md`(스택 전체), `docs/o3_tire_forces.md`,
-  `docs/o3_slip.md`, `docs/o3_fast.md`(O3 차), `unicorn_sim/worlds/duct/README.md`(덕트 트랙)
+- [TUTORIAL.md](TUTORIAL.md): Part 1, simulator setup and ROS integration (checking topics, RViz, tracks, sensor and car settings, bags); Part 2, connecting a stack (racestack as the example)
+- [docs/STACK_CONTRACT.md](docs/STACK_CONTRACT.md): the contract for attaching another stack (topics, rates, frames, command timeout, time, checklist)
+- RViz config: `config/rviz/racing_sim.rviz`
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [FAQ.md](FAQ.md), [CHANGELOG.md](CHANGELOG.md), [NOTICE.md](NOTICE.md) (licenses and sources)
+- In depth (English): `docs/ros2_bridge.md` (topics, sensor models, time), `docs/fullstack_sim.md` (the full stack), `docs/o3_tire_forces.md`,
+  `docs/o3_slip.md`, `docs/o3_fast.md` (the O3 car), `unicorn_sim/worlds/duct/README.md` (duct tracks)
 
-## 구성
+## Layout
 
 ```
 sim/
-├── install.sh                 # conda 환경 + Isaac Sim 6.2.0 + Isaac Lab v3.0.0 + 이 저장소
+├── install.sh                 # conda environment + Isaac Sim 6.2.0 + Isaac Lab v3.0.0 + this repository
 ├── unicorn_sim/
-│   ├── cli.py, check_env.py   # racing-sim 명령
-│   ├── sim/                   # RacingSim (차, 센서, 트랙), O3 타이어·조향 모듈, IMU 잡음, 단일 트랙 모델
-│   ├── vehicles/              # 차 UNICORN_5 (SRC_dw 차대)와 UNICORN_light: 치수, 구동기, 센서 장착과 센서 만드는 함수
-│   ├── sensors/               # Mid-360 스캔 패턴 (Isaac Lab 레이 캐스터용)
-│   ├── wheel_control.py       # 애커만 바퀴 나누기
-│   ├── worlds/map_track.py    # 지도(png + yaml) → 벽 메시, 바닥 타일
-│   ├── params/                # 실차로 맞춘 차량 값 (vehicle_params*.yaml, sim2real/sysid의 결과)
-│   ├── worlds/hall/           # 홀 트윈을 장면에 넣기 (--world hall_v2)
-│   ├── worlds/duct/           # 정적 덕트 트랙: 배치 형식, 메시, 충돌체, 지도 (--track)
-│   ├── ros2.py                # Isaac 안의 ROS 2로 토픽 내보내기
-│   ├── demo.py, preview.py    # 내장 순수추종, 녹화(GIF, bag), 위에서 본 그림
-│   └── paths.py               # 에셋·스택 위치 (환경 변수 또는 ~/.config/racing-sim/config.yaml)
-├── scripts/ros2_sim.py        # 시뮬레이터 본체 (ROS 2 인터페이스)
-├── scripts/fullstack/         # 스택 전체를 붙이는 스크립트
-├── scripts/duct/              # 타원 트랙 배치 만들기
-└── config/stack/              # 스택에 넘기는 차의 제어기·상태 기계 값
+│   ├── cli.py, check_env.py   # the racing-sim command
+│   ├── sim/                   # RacingSim (car, sensors, track), O3 tire and steering modules, IMU noise, single-track model
+│   ├── vehicles/              # cars UNICORN_5 (SRC_dw chassis) and UNICORN_light: dimensions, actuators, sensor mounts and sensor builders
+│   ├── sensors/               # Mid-360 scan pattern (for the Isaac Lab ray caster)
+│   ├── wheel_control.py       # Ackermann wheel split
+│   ├── worlds/map_track.py    # map (png + yaml) → wall mesh, floor tiles
+│   ├── params/                # vehicle values fitted to the real car (vehicle_params*.yaml, results of sim2real/sysid)
+│   ├── worlds/hall/           # puts the hall twin into the scene (--world hall_v2)
+│   ├── worlds/duct/           # static duct tracks: layout format, meshes, colliders, maps (--track)
+│   ├── ros2.py                # publishes topics through the ROS 2 inside Isaac
+│   ├── demo.py, preview.py    # built-in pure pursuit, recording (GIF, bag), top view
+│   └── paths.py               # asset and stack locations (environment variables or ~/.config/racing-sim/config.yaml)
+├── scripts/ros2_sim.py        # the simulator itself (ROS 2 interface)
+├── scripts/fullstack/         # scripts that attach the full stack
+├── scripts/duct/              # builds ellipse track layouts
+└── config/stack/              # controller and state machine values for the car, passed to the stack
 ```
 
-필요한 다른 저장소: `sim-assets`(차·센서 USD, Mid-360 스캔 패턴, 홀 트윈; 릴리스 묶음으로 받음). 스택은 [racestack](https://github.com/unicorn-racing/racestack#readme)(선택; `docs/repos-stack.yaml`이 `unicorn-rs/`와 옆의 `unicorn-racing-stack/`으로 받는다. 빌드는 TUTORIAL 2-2).
+Other repositories needed: `sim-assets` (car and sensor USD, Mid-360 scan pattern, hall twin; downloaded as a release bundle). The stack is [racestack](https://github.com/unicorn-racing/racestack#readme) (optional; `docs/repos-stack.yaml` fetches it into `unicorn-rs/` with `unicorn-racing-stack/` beside it. Building is in TUTORIAL 2-2).
 
-## 환경 변수
+## Environment variables
 
-| 변수 | 뜻 | 기본 |
+| Variable | Meaning | Default |
 |---|---|---|
-| `RACING_SIM_ASSETS` | 에셋 폴더 | `~/.config/racing-sim/config.yaml`의 `assets:`, 없으면 `~/.local/share/racing-sim/assets` |
-| `RACESTACK` | 빌드된 racestack 폴더 `unicorn-rs` (옆에 `unicorn-racing-stack`; `racing-sim stack`, TUTORIAL 2-2). realpath로 푼다 | config의 `racestack:`, 없으면 sim 옆의 `unicorn-rs` |
-| `STACK_IMAGE` | 스택의 Docker 이미지 | config의 `stack_image:`, 없으면 `unicorn-rust:jazzy` |
-| `RACING_SIM_ENV` | `install.sh`가 만드는 conda 환경 이름 | `racing-sim` |
+| `RACING_SIM_ASSETS` | asset folder | `assets:` in `~/.config/racing-sim/config.yaml`, otherwise `~/.local/share/racing-sim/assets` |
+| `RACESTACK` | the built racestack folder `unicorn-rs` (with `unicorn-racing-stack` beside it; `racing-sim stack`, TUTORIAL 2-2). Resolved with realpath | `racestack:` in the config, otherwise `unicorn-rs` next to sim |
+| `STACK_IMAGE` | Docker image of the stack | `stack_image:` in the config, otherwise `unicorn-rust:jazzy` |
+| `RACING_SIM_ENV` | name of the conda environment that `install.sh` creates | `racing-sim` |
