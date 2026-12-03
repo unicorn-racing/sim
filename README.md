@@ -18,6 +18,8 @@
   <img alt="version: 0.1.1-beta" src="https://img.shields.io/badge/version-0.1.1--beta-6E8BFF?style=flat-square">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
+
 <p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
 
 <p align="center">
@@ -49,7 +51,6 @@ Plug racestack (or your own) over ROS 2; the contract is in <code>docs/STACK_CON
 
 <!-- ur-header:end -->
 
-**English** · [한국어](README.ko.md)
 
 A simulator that drives the 1:10 autonomous race car (UNICORN) in Isaac Sim 6.2 + Isaac Lab 3.0 with the same sensors as
 the real car (Hokuyo 2D lidar, Livox Mid-360, IMU, camera). A track made of ducts is laid in a digital twin of the lab hall

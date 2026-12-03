@@ -18,6 +18,8 @@
   <img alt="version: 0.1.1-beta" src="https://img.shields.io/badge/version-0.1.1--beta-6E8BFF?style=flat-square">
 </p>
 
+<p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
+
 <p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
 
 <p align="center">
@@ -49,7 +51,6 @@ Plug racestack (or your own) over ROS 2; the contract is in <code>docs/STACK_CON
 
 <!-- ur-header:end -->
 
-[English](README.md) · **한국어**
 
 1:10 자율주행 레이싱카(UNICORN)를 Isaac Sim 6.2 + Isaac Lab 3.0 안에서 실차와 같은 센서(Hokuyo 2D 라이다,
 Livox Mid-360, IMU, 카메라)로 달리게 하는 시뮬레이터다. 실험 홀의 디지털 트윈(홀 v2) 안에 덕트로 트랙을 깔고, 실차
