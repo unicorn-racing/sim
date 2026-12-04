@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<h1 align="center">sim · racing-sim</h1>
+<h1 align="center">sim-isaac · racing-sim</h1>
 
 <p align="center"><b>The UNICORN race car in Isaac Sim: real sensors, a car fitted to real driving, the lab hall as a digital twin</b></p>
 
@@ -20,7 +20,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
+<p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim-isaac</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
 
 <p align="center">
   <img src="docs/img/fullstack_side_by_side.gif" alt="Isaac RTX view and the lidar seen by the stack" width="100%">
@@ -69,7 +69,7 @@ Mid-360(색)을 SLAM 지도 위에 그린 것.*
 코딩 에이전트(Claude Code, Codex, Gemini CLI 등)에 아래를 붙여 넣는다.
 
 ```text
-https://github.com/unicorn-racing/sim 을 받고 README.ko.md를 읽은 뒤, "설치와 실행 → 직접"을 따라 이 컴퓨터에 설치하라.
+https://github.com/unicorn-racing/sim-isaac 을 받고 README.ko.md를 읽은 뒤, "설치와 실행 → 직접"을 따라 이 컴퓨터에 설치하라.
 `racing-sim check`와 `racing-sim demo`로 확인하라. sudo를 쓰기 전에는 먼저 물어보라.
 ```
 

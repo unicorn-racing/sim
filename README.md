@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<h1 align="center">sim · racing-sim</h1>
+<h1 align="center">sim-isaac · racing-sim</h1>
 
 <p align="center"><b>The UNICORN race car in Isaac Sim: real sensors, a car fitted to real driving, the lab hall as a digital twin</b></p>
 
@@ -20,7 +20,7 @@
 
 <p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
 
-<p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
+<p align="center"><sub><a href="https://github.com/unicorn-racing/racestack">racestack</a> · <a href="https://github.com/unicorn-racing/pitwall">pitwall</a> · <a href="https://github.com/unicorn-racing/lidar2d-slam">lidar2d-slam</a> · <b>sim-isaac</b> · <a href="https://github.com/unicorn-racing/sim-assets">sim-assets</a> · <a href="https://github.com/unicorn-racing/sim2real">sim2real</a> · <a href="https://github.com/unicorn-racing/docs">docs</a></sub></p>
 
 <p align="center">
   <img src="docs/img/fullstack_side_by_side.gif" alt="Isaac RTX view and the lidar seen by the stack" width="100%">
@@ -69,7 +69,7 @@ as is, without changes. You do not need to install ROS on the host (the ROS 2 Ja
 Paste this into a coding agent (Claude Code, Codex, Gemini CLI, ...):
 
 ```text
-Clone https://github.com/unicorn-racing/sim, read README.md, and set it up on this machine following "Install and run → By hand".
+Clone https://github.com/unicorn-racing/sim-isaac, read README.md, and set it up on this machine following "Install and run → By hand".
 Check it with `racing-sim check` and `racing-sim demo`. Ask before using sudo.
 ```
 
